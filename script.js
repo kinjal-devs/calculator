@@ -514,59 +514,54 @@ $('[data-action="sign"]').addEventListener("click", toggleSign);
 $('[data-action="equals"]').addEventListener("click", calculate);
 
 // =====================================================
-// SMART PARENTHESES BUTTON
-// =====================================================
-
-const parenthesisButton = document.querySelector(
-    '[data-calc="parentheses"]'
-);
-
+// SMART PARENTHESES BUTTON — reliable tap + hold
+const parenthesisButton = document.querySelector('[data-calc="parentheses"]');
 if (parenthesisButton) {
-    let pressTimer = null;
-    let longPressHandled = false;
+  let holdTimer = null;
+  let held = false;
+  let suppressNextClick = false;
 
-    function insertSmartParenthesis() {
-        const openCount = (expression.match(/\(/g) || []).length;
-        const closeCount = (expression.match(/\)/g) || []).length;
-        const lastChar = expression.trim().slice(-1);
-        const hasValueBefore = /[0-9)πe]/i.test(lastChar);
-
-        if (openCount > closeCount && hasValueBefore) {
-            insertCalc(")");
-        } else {
-            if (hasValueBefore) insertCalc("*");
-            insertCalc("(");
-        }
-        vibrate(10);
+  function insertSmartParenthesis() {
+    const openCount = (expression.match(/\\(/g) || []).length;
+    const closeCount = (expression.match(/\\)/g) || []).length;
+    const lastChar = expression.trim().slice(-1);
+    const endsWithValue = /[0-9)πe]/i.test(lastChar);
+    if (openCount > closeCount && endsWithValue) insertCalc(")");
+    else {
+      if (endsWithValue) insertCalc("*");
+      insertCalc("(");
     }
+  }
 
-    parenthesisButton.addEventListener("pointerdown", event => {
-        if (event.button !== undefined && event.button !== 0) return;
-        longPressHandled = false;
-        clearTimeout(pressTimer);
-        pressTimer = setTimeout(() => {
-            longPressHandled = true;
-            insertCalc("%");
-            vibrate(18);
-        }, 500);
-    });
-
-    parenthesisButton.addEventListener("pointerup", () => {
-        if (!pressTimer) return;
-        clearTimeout(pressTimer);
-        pressTimer = null;
-        if (!longPressHandled) insertSmartParenthesis();
-    });
-
-    parenthesisButton.addEventListener("pointercancel", () => {
-        clearTimeout(pressTimer);
-        pressTimer = null;
-    });
-
-    parenthesisButton.addEventListener("contextmenu", event => event.preventDefault());
+  parenthesisButton.addEventListener("pointerdown", () => {
+    held = false;
+    suppressNextClick = false;
+    holdTimer = setTimeout(() => {
+      held = true;
+      suppressNextClick = true;
+      insertCalc("%");
+    }, 500);
+  });
+  parenthesisButton.addEventListener("pointerup", () => {
+    if (holdTimer) clearTimeout(holdTimer);
+    holdTimer = null;
+  });
+  parenthesisButton.addEventListener("pointercancel", () => {
+    if (holdTimer) clearTimeout(holdTimer);
+    holdTimer = null;
+  });
+  parenthesisButton.addEventListener("click", event => {
+    event.preventDefault();
+    if (suppressNextClick || held) {
+      suppressNextClick = false;
+      held = false;
+      return;
+    }
+    insertSmartParenthesis();
+  });
+  parenthesisButton.addEventListener("contextmenu", event => event.preventDefault());
 }
 
-// =====================================================
 // PHASE 3 — IMPROVED KEYBOARD SUPPORT
 // =====================================================
 
