@@ -7,36 +7,49 @@
 
 const $ = id => document.getElementById(id);
 
-// MENU CONTROLS — initialize before the rest of the app.
+// MENU CONTROLS — robust touch + click handling
 (() => {
   const menuButton = $("menuBtn");
   const menuOverlay = $("menuOverlay");
   const closeButton = $("closeMenu");
 
-  function openMenu() {
+  function openMenu(event) {
+    event?.preventDefault?.();
     if (!menuOverlay) return;
     menuOverlay.classList.remove("hidden");
     menuOverlay.classList.add("open");
     document.body.style.overflow = "hidden";
   }
 
-  function closeMenu() {
+  function closeMenu(event) {
+    event?.preventDefault?.();
     if (!menuOverlay) return;
     menuOverlay.classList.remove("open");
     menuOverlay.classList.add("hidden");
     document.body.style.overflow = "";
   }
 
-  menuButton?.addEventListener("click", openMenu);
+  // Use click for keyboard/accessibility and pointerup for mobile touch.
+  // Prevent the synthetic click after pointerup from toggling twice.
+  let pointerHandled = false;
+  menuButton?.addEventListener("pointerup", event => {
+    pointerHandled = true;
+    openMenu(event);
+    setTimeout(() => { pointerHandled = false; }, 350);
+  });
+  menuButton?.addEventListener("click", event => {
+    if (pointerHandled) { event.preventDefault(); return; }
+    openMenu(event);
+  });
+
   closeButton?.addEventListener("click", closeMenu);
   menuOverlay?.addEventListener("click", event => {
-    if (event.target === menuOverlay) closeMenu();
+    if (event.target === menuOverlay) closeMenu(event);
   });
   document.addEventListener("keydown", event => {
     if (event.key === "Escape") closeMenu();
   });
 })();
-
 
 const storage = {
   get(key, fallback) {
