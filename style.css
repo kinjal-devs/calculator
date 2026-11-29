@@ -1893,3 +1893,6 @@ div:has(> [data-math-mode]) {
 }
 
 
+
+/* Ensure the history modal is hidden until opened */
+.modal.hidden { display: none !important; }
