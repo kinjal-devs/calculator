@@ -569,9 +569,9 @@ document.addEventListener("keydown", (event) => {
     }
 
     // Don't interfere with history modal
-    if (!$("#historyModal").classList.contains("hidden")) {
+    if (!$("historyModal").classList.contains("hidden")) {
         if (event.key === "Escape") {
-            $("#historyModal").classList.add("hidden");
+            $("historyModal").classList.add("hidden");
         }
         return;
     }
