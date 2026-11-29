@@ -527,49 +527,26 @@ $('[data-action="sign"]').addEventListener("click", toggleSign);
 $('[data-action="equals"]').addEventListener("click", calculate);
 
 // =====================================================
-// SMART PARENTHESES BUTTON — reliable tap + hold
+// SMART PARENTHESES BUTTON — tap and hold use the same action
 const parenthesisButton = document.querySelector('[data-calc="parentheses"]');
 if (parenthesisButton) {
-  let holdTimer = null;
-  let held = false;
-  let suppressNextClick = false;
-
   function insertSmartParenthesis() {
     const openCount = (expression.match(/\\(/g) || []).length;
     const closeCount = (expression.match(/\\)/g) || []).length;
     const lastChar = expression.trim().slice(-1);
     const endsWithValue = /[0-9)πe]/i.test(lastChar);
-    if (openCount > closeCount && endsWithValue) insertCalc(")");
-    else {
+
+    if (openCount > closeCount && endsWithValue) {
+      insertCalc(")");
+    } else {
       if (endsWithValue) insertCalc("*");
       insertCalc("(");
     }
   }
 
-  parenthesisButton.addEventListener("pointerdown", () => {
-    held = false;
-    suppressNextClick = false;
-    holdTimer = setTimeout(() => {
-      held = true;
-      suppressNextClick = true;
-      insertCalc("%");
-    }, 500);
-  });
-  parenthesisButton.addEventListener("pointerup", () => {
-    if (holdTimer) clearTimeout(holdTimer);
-    holdTimer = null;
-  });
-  parenthesisButton.addEventListener("pointercancel", () => {
-    if (holdTimer) clearTimeout(holdTimer);
-    holdTimer = null;
-  });
+  // A normal click or a long press inserts parentheses—never percentage.
   parenthesisButton.addEventListener("click", event => {
     event.preventDefault();
-    if (suppressNextClick || held) {
-      suppressNextClick = false;
-      held = false;
-      return;
-    }
     insertSmartParenthesis();
   });
   parenthesisButton.addEventListener("contextmenu", event => event.preventDefault());
