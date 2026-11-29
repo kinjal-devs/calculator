@@ -1893,31 +1893,3 @@ div:has(> [data-math-mode]) {
 }
 
 
-/* FINAL FIX — calculator page scroll + history visibility */
-@media (max-width: 699px) {
-  main {
-    flex: 1 1 auto !important;
-    min-height: 0 !important;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    -webkit-overflow-scrolling: touch;
-  }
-  #calculator.page.active {
-    height: auto !important;
-    min-height: 100% !important;
-    overflow: visible !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 14px !important;
-    padding-bottom: 18px;
-  }
-  #calculator .calculator-card,
-  #calculator .card {
-    flex: 0 0 auto !important;
-    min-height: max-content !important;
-    overflow: visible !important;
-  }
-}
-
-/* Make the parentheses key visually unmistakable */
-.key[data-calc="parentheses"] { font-family: Arial, sans-serif !important; font-size: 24px !important; letter-spacing: 2px !important; }
