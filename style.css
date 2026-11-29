@@ -1896,3 +1896,6 @@ div:has(> [data-math-mode]) {
 
 /* Ensure the history modal is hidden until opened */
 .modal.hidden { display: none !important; }
+
+/* Keep the menu trigger reliably tappable */
+#menuBtn { position: relative; z-index: 100001; pointer-events: auto; touch-action: manipulation; }
