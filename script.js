@@ -522,14 +522,48 @@ const parenthesisButton = document.querySelector(
 );
 
 if (parenthesisButton) {
-    parenthesisButton.addEventListener("click", () => {
+    let pressTimer = null;
+    let longPressHandled = false;
+
+    function insertSmartParenthesis() {
         const openCount = (expression.match(/\(/g) || []).length;
         const closeCount = (expression.match(/\)/g) || []).length;
+        const lastChar = expression.trim().slice(-1);
+        const hasValueBefore = /[0-9)πe]/i.test(lastChar);
 
-        insertCalc(openCount > closeCount ? ")" : "(");
-
+        if (openCount > closeCount && hasValueBefore) {
+            insertCalc(")");
+        } else {
+            if (hasValueBefore) insertCalc("*");
+            insertCalc("(");
+        }
         vibrate(10);
+    }
+
+    parenthesisButton.addEventListener("pointerdown", event => {
+        if (event.button !== undefined && event.button !== 0) return;
+        longPressHandled = false;
+        clearTimeout(pressTimer);
+        pressTimer = setTimeout(() => {
+            longPressHandled = true;
+            insertCalc("%");
+            vibrate(18);
+        }, 500);
     });
+
+    parenthesisButton.addEventListener("pointerup", () => {
+        if (!pressTimer) return;
+        clearTimeout(pressTimer);
+        pressTimer = null;
+        if (!longPressHandled) insertSmartParenthesis();
+    });
+
+    parenthesisButton.addEventListener("pointercancel", () => {
+        clearTimeout(pressTimer);
+        pressTimer = null;
+    });
+
+    parenthesisButton.addEventListener("contextmenu", event => event.preventDefault());
 }
 
 // =====================================================
@@ -762,9 +796,19 @@ function renderHistory() {
 
 // HISTORY MODAL
 
-$("viewHistory").addEventListener("click", () => {
+function openHistory() {
     renderHistory();
     $("historyModal").classList.remove("hidden");
+}
+
+$("viewHistory")?.addEventListener("click", openHistory);
+
+$("menuHistoryButton")?.addEventListener("click", () => {
+    const overlay = $("menuOverlay");
+    overlay?.classList.add("hidden");
+    overlay?.classList.remove("open");
+    document.body.style.overflow = "";
+    openHistory();
 });
 
 $("closeHistory").addEventListener("click", () => {
