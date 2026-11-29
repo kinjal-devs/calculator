@@ -1918,3 +1918,6 @@ div:has(> [data-math-mode]) {
     overflow: visible !important;
   }
 }
+
+/* Make the parentheses key visually unmistakable */
+.key[data-calc="parentheses"] { font-family: Arial, sans-serif !important; font-size: 24px !important; letter-spacing: 2px !important; }
