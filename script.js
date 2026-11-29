@@ -531,8 +531,8 @@ $('[data-action="equals"]').addEventListener("click", calculate);
 const parenthesisButton = document.querySelector('[data-calc="parentheses"]');
 if (parenthesisButton) {
   function insertSmartParenthesis() {
-    const openCount = (expression.match(/\\(/g) || []).length;
-    const closeCount = (expression.match(/\\)/g) || []).length;
+    const openCount = (expression.match(/\(/g || []).length;
+    const closeCount = (expression.match(/\)/g || []).length;
     const lastChar = expression.trim().slice(-1);
     const endsWithValue = /[0-9)πe]/i.test(lastChar);
 
