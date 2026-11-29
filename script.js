@@ -29,18 +29,8 @@ const $ = id => document.getElementById(id);
     document.body.style.overflow = "";
   }
 
-  // Use click for keyboard/accessibility and pointerup for mobile touch.
-  // Prevent the synthetic click after pointerup from toggling twice.
-  let pointerHandled = false;
-  menuButton?.addEventListener("pointerup", event => {
-    pointerHandled = true;
-    openMenu(event);
-    setTimeout(() => { pointerHandled = false; }, 350);
-  });
-  menuButton?.addEventListener("click", event => {
-    if (pointerHandled) { event.preventDefault(); return; }
-    openMenu(event);
-  });
+  // Native click handles touch, mouse, keyboard, and assistive activation.
+  menuButton?.addEventListener("click", openMenu);
 
   closeButton?.addEventListener("click", closeMenu);
   menuOverlay?.addEventListener("click", event => {
@@ -463,7 +453,7 @@ function insertCalc(value) {
 
     // Insert multiplication for common cases
     const needsMultiplication =
-        /[0-9.)]$/.test(expression) &&
+        /(?:[0-9.)]|pi|e)$/i.test(expression.trim()) &&
         /^[a-zA-Z(]/.test(value);
 
     if (needsMultiplication) {
@@ -531,20 +521,20 @@ $('[data-action="equals"]').addEventListener("click", calculate);
 const parenthesisButton = document.querySelector('[data-calc="parentheses"]');
 if (parenthesisButton) {
   function insertSmartParenthesis() {
-    const openCount = (expression.match(/\(/g) || []).length;
-    const closeCount = (expression.match(/\)/g) || []).length;
-    const lastChar = expression.trim().slice(-1);
-    const endsWithValue = /[0-9)πe]/i.test(lastChar);
+    const trimmed = expression.trim();
+    const openCount = (trimmed.match(/\(/g) || []).length;
+    const closeCount = (trimmed.match(/\)/g) || []).length;
+    const endsWithValue = /(?:\d|\)|pi|e)$/i.test(trimmed);
 
     if (openCount > closeCount && endsWithValue) {
       insertCalc(")");
     } else {
-      if (endsWithValue) insertCalc("*");
+      // insertCalc() adds multiplication automatically before "(" when needed.
       insertCalc("(");
     }
   }
 
-  // A normal click or a long press inserts parentheses—never percentage.
+  // Tap and long-press share one action; percentage is never inserted here.
   parenthesisButton.addEventListener("click", event => {
     event.preventDefault();
     insertSmartParenthesis();
@@ -569,9 +559,9 @@ document.addEventListener("keydown", (event) => {
     }
 
     // Don't interfere with history modal
-    if (!$("#historyModal").classList.contains("hidden")) {
+    if (!$("historyModal").classList.contains("hidden")) {
         if (event.key === "Escape") {
-            $("#historyModal").classList.add("hidden");
+            $("historyModal").classList.add("hidden");
         }
         return;
     }
