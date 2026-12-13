@@ -461,10 +461,11 @@ function insertCalc(value) {
         value = "pi";
     }
 
-    // Insert multiplication for common cases
-    const needsMultiplication =
-        /[0-9.)]$/.test(expression) &&
-        /^[a-zA-Z(]/.test(value);
+    // Insert multiplication when a value follows another value.
+    // This covers cases such as 2(3), (2)3, pi2, e(2), and pi×pi.
+    const endsWithValue = /(?:[0-9)]|pi|e)$/i.test(expression);
+    const startsWithValue = /^(?:[0-9.]|[a-zA-Z]+|\\()/.test(value);
+    const needsMultiplication = endsWithValue && startsWithValue;
 
     if (needsMultiplication) {
         expression += "*";
@@ -1120,8 +1121,8 @@ updateGate();
 
 function booleanTokens(input) {
   const text = input.toUpperCase()
-    .replace(/\b&&\b/g, " AND ")
-    .replace(/\b\|\|\b/g, " OR ")
+    .replace(/&&/g, " AND ")
+    .replace(/\|\|/g, " OR ")
     .replace(/!/g, " NOT ")
     .replace(/\s+/g, " ")
     .trim();
@@ -1304,6 +1305,10 @@ function createMatrixInputs() {
 
 function readMatrix(id) {
   const inputs = [...$(id).querySelectorAll("input")];
+
+  if (inputs.some(input => input.value.trim() === "")) {
+    throw new Error("Fill in every matrix cell.");
+  }
 
   const values = inputs.map(input => Number(input.value));
 
