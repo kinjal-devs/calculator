@@ -9,6 +9,7 @@ on:
       - 'style.css'
       - 'script.js'
       - 'assets/**'
+      - 'scripts/**'
       - 'package.json'
       - 'package-lock.json'
       - 'capacitor.config.json'
