@@ -4,7 +4,7 @@
   "private": true,
   "description": "Calcula personal calculator Android app",
   "scripts": {
-    "build:web": "mkdir -p www && cp index.html style.css script.js www/ && cp -R assets www/assets"
+    "build:web": "node scripts/build-web.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.1",
